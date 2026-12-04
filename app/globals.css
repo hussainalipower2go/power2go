@@ -621,8 +621,8 @@ body{
 .cookie-actions{
   display:flex;
   flex:none;
-  flex-direction:column;
-  gap:2px;
+  flex-direction:row;
+  gap:8px;
   margin-right:clamp(0px,8.5vw,58px);
 }
 
@@ -642,5 +642,20 @@ body{
 
   .cookie p{
     margin:0;
+  }
+}
+
+@media(max-width:480px){
+  .cookie{
+    flex-wrap:wrap;
+  }
+
+  .cookie p{
+    flex-basis:100%;
+  }
+
+  .cookie-actions{
+    margin-left:auto;
+    margin-right:0;
   }
 }
