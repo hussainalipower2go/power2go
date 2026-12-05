@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { gsap } from 'gsap';
-import { useEffect, useRef, useState } from 'react';
-import { productLinks, routeData } from './route-data';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { getProductImageStyle, type SiteContent, type SiteProduct } from './site-content';
 
-const nav = {
+const nav: Record<string, [string, string][]> = {
   Homeowners: [['Overview', '/en/homeowner'], ['Find Solutions', '/en/calculate-tool']],
   'Business Owners': [['Overview', '/en/businessowner']],
   Installers: [['Overview', '/en/Installers'], ['Documentation', '/en/documentation'], ['System builder', '/en/calculate-tool'], ['Find a Distributor', '/en/find-a-distributor'], ['Become Our Partner', '/en/become-partner']],
@@ -14,54 +14,38 @@ const nav = {
   Explore: [['About Us', '/en/about-us'], ['Case Study', '/en/case-study'], ['News', '/en/news'], ['Contact Us', '/en/contact-us']],
 };
 
-function Header({ mobileOpen, setMobileOpen }) {
+function Header({ mobileOpen, setMobileOpen, products }: { mobileOpen: boolean; setMobileOpen: (open: boolean) => void; products: SiteProduct[] }) {
   const [activeMenu, setActiveMenu] = useState(null);
   const [activeMenuLeft, setActiveMenuLeft] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const onScroll = () => setScrolled(window.scrollY > 80); window.addEventListener('scroll', onScroll); return () => window.removeEventListener('scroll', onScroll); }, []);
   const openMenu = (label, left) => { setActiveMenu(label); setActiveMenuLeft(left); };
   return <header className={`site-header ${scrolled || activeMenu ? 'scrolled menu-open' : ''}`} onMouseLeave={() => setActiveMenu(null)}>
-    <Link className="brand" href="/" aria-label="Power2G home"><Image className="brand-logo" src={scrolled || activeMenu ? '/power2g-logo.png' : '/power2g-logo-light.png'} alt="Power2G" width={905} height={168} priority /></Link>
+    <Link className="brand" href="/" aria-label="Power2Go home"><Image className="brand-logo" src={scrolled || activeMenu ? '/power2g-logo.png' : '/power2g-logo-light.png'} alt="Power2Go" width={905} height={168} priority /></Link>
     <nav className="desktop-nav" aria-label="Primary navigation"><button className={activeMenu === 'Products' ? 'active' : ''} onMouseEnter={(event) => openMenu('Products', event.currentTarget.getBoundingClientRect().left)} onClick={(event) => openMenu('Products', event.currentTarget.getBoundingClientRect().left)}>Products</button>{Object.keys(nav).map((label) => <button key={label} className={activeMenu === label ? 'active' : ''} onMouseEnter={(event) => openMenu(label, event.currentTarget.getBoundingClientRect().left)} onClick={(event) => openMenu(label, event.currentTarget.getBoundingClientRect().left)}>{label}</button>)}</nav>
     <div className="header-actions"><button className="icon-btn menu-btn" onClick={() => setMobileOpen(!mobileOpen)} aria-expanded={mobileOpen} aria-label="Open menu">☰</button></div>
-    {activeMenu && <DesktopMenu label={activeMenu} close={() => setActiveMenu(null)} left={activeMenuLeft} />}
-    <aside className={`mobile-menu ${mobileOpen ? 'active' : ''}`}><div className="mobile-menu-inner"><MobileGroup label="Products" openItems={productLinks} />{Object.entries(nav).map(([label, items]) => <MobileGroup key={label} label={label} openItems={items} />)}</div></aside>
+    {activeMenu && <DesktopMenu label={activeMenu} close={() => setActiveMenu(null)} left={activeMenuLeft} products={products} />}
+    <aside className={`mobile-menu ${mobileOpen ? 'active' : ''}`}><div className="mobile-menu-inner"><MobileGroup label="Products" openItems={products.map((product): [string, string] => [product.name, product.href])} />{Object.entries(nav).map(([label, items]) => <MobileGroup key={label} label={label} openItems={items} />)}</div></aside>
   </header>;
 }
 
-function DesktopMenu({ label, close, left }) {
-  if (label === 'Products') return <div className="desktop-mega products-mega">{productLinks.map(([text, href], i) => <Link className="mega-product" href={href} key={href} onClick={close}><span className={`mega-product-art art-${i}`}></span><span>{text}</span></Link>)}</div>;
+function DesktopMenu({ label, close, left, products }: { label: string; close: () => void; left: number; products: SiteProduct[] }) {
+  if (label === 'Products') return <div className="desktop-mega products-mega">{products.map((product, index) => {
+    const imageStyle = getProductImageStyle(product);
+    return <Link className="mega-product" href={product.href} key={product.id} onClick={close}><span className={`mega-product-art art-${index % 7}`} style={imageStyle} aria-hidden="true"></span><span>{product.name}</span></Link>;
+  })}</div>;
   return <div className="desktop-mega simple-mega"><div style={{ left }}>{nav[label].map(([text, href]) => <Link href={href} key={href} onClick={close}>{text}</Link>)}</div></div>;
 }
 
-function MobileGroup({ label, openItems }) { const [open, setOpen] = useState(label === 'Products'); return <div className={`accordion ${open ? 'open' : ''}`}><button className="accordion-trigger" onClick={() => setOpen(!open)}>{label}<span>{open ? '−' : '+'}</span></button>{open && <div className="accordion-panel">{openItems.map(([text, href]) => <Link key={href} href={href}>{text}</Link>)}</div>}</div>; }
+function MobileGroup({ label, openItems }: { label: string; openItems: [string, string][] }) { const [open, setOpen] = useState(label === 'Products'); return <div className={`accordion ${open ? 'open' : ''}`}><button className="accordion-trigger" onClick={() => setOpen(!open)}>{label}<span>{open ? '−' : '+'}</span></button>{open && <div className="accordion-panel">{openItems.map(([text, href]) => <Link key={href} href={href}>{text}</Link>)}</div>}</div>; }
 
-const homeStories = [
-  {
-    title: 'YOUR OWN MINI<br/>POWER PLANT',
-    description: 'Step into the future where every home becomes a mini energy center, generating its own clean energy, reducing grid dependence and leading a more sustainable lifestyle.',
-  },
-  {
-    title: 'ENERGY SUSTAINABLE<br/>AND ECO-FRIENDLY',
-    description: 'Imagine a world where you live sustainably fulfilling all your energy needs, paving the way to an era of zero-energy and eco-friendly living.',
-  },
-  {
-    title: 'INTELLIGENT ENERGY.<br/>EFFORTLESS CONTROL.',
-    description: 'Manage all your smart home devices with ease using AI-powered platform. Enjoy real-time control, privacy and security, transforming your home into an intelligent energy hub.',
-  },
-  {
-    title: 'SUSTAINABLE COMMUNITIES,<br/>POWERED BY US',
-    description: 'Help you build a sustainable future with reliable and affordable clean energy solutions. Join us in creating carbon-neutral communities powered by renewable energy.',
-  },
-];
-
-function Home() {
+function Home({ home, products }: { home: SiteContent['home']; products: SiteProduct[] }) {
   const [story, setStory] = useState(0);
   const storyTitleRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const storyDescriptionRef = useRef<HTMLParagraphElement | null>(null);
   const hasPositionedStories = useRef(false);
-  useEffect(() => { const timer = setInterval(() => setStory((i) => (i + 1) % homeStories.length), 5000); return () => clearInterval(timer); }, []);
-  const current = homeStories[story];
+  useEffect(() => { const timer = setInterval(() => setStory((i) => (i + 1) % home.stories.length), 5000); return () => clearInterval(timer); }, [home.stories.length]);
+  const current = home.stories[story] || home.stories[0];
   useEffect(() => {
     const titleElements = storyTitleRefs.current.filter((element): element is HTMLButtonElement => element !== null);
     const description = storyDescriptionRef.current;
@@ -72,8 +56,8 @@ function Home() {
       const activeOffset = window.matchMedia('(max-width: 900px)').matches ? -36 : 0;
 
       titleElements.forEach((element, index) => {
-        let offset = (index - story + homeStories.length) % homeStories.length;
-        if (offset > homeStories.length / 2) offset -= homeStories.length;
+        let offset = (index - story + home.stories.length) % home.stories.length;
+        if (offset > home.stories.length / 2) offset -= home.stories.length;
 
         const distance = Math.abs(offset);
         const target = {
@@ -120,14 +104,14 @@ function Home() {
       gsap.killTweensOf(titleElements);
       if (description) gsap.killTweensOf(description);
     };
-  }, [story]);
+  }, [home.stories.length, story]);
   return (
     <main>
       <section className="hero">
         <div className="hero-glow" />
         <div className="hero-copy">
-          <h1>CREATING A BETTER WORLD<br />WITH RENEWABLE ENERGY</h1>
-          <Link className="light-cta" href="/en/about-us">Learn more</Link>
+          <h1>{home.heroTitle.split('\n').map((line, index) => <Fragment key={`${index}-${line}`}>{index > 0 && <br />}{line}</Fragment>)}</h1>
+          <Link className="light-cta" href={home.heroLinkHref}>{home.heroLinkLabel}</Link>
         </div>
         <span className="slot-label">Authorized hero video slot</span>
       </section>
@@ -135,9 +119,9 @@ function Home() {
         <div className="story-background forest" aria-hidden="true" />
         <div className="story-copy story-carousel">
           <div className="story-carousel-track" aria-label="Energy stories">
-            {homeStories.map((item, index) => {
-              let offset = (index - story + homeStories.length) % homeStories.length;
-              if (offset > homeStories.length / 2) offset -= homeStories.length;
+            {home.stories.map((item, index) => {
+              let offset = (index - story + home.stories.length) % home.stories.length;
+              if (offset > home.stories.length / 2) offset -= home.stories.length;
               const distance = Math.abs(offset);
               const position = offset === 0 ? 'active' : offset === -1 ? 'previous' : offset === 1 ? 'next' : 'hidden';
 
@@ -147,17 +131,17 @@ function Home() {
                   ref={(element) => { storyTitleRefs.current[index] = element; }}
                   className={`story-carousel-title is-${position}`}
                   onClick={() => setStory(index)}
-                  aria-label={`Show story: ${item.title.replace('<br/>', ' ')}`}
+                  aria-label={`Show story: ${item.title.replaceAll('\n', ' ')}`}
                   aria-current={index === story ? 'true' : undefined}
                   aria-hidden={distance > 1}
                   tabIndex={distance > 1 ? -1 : 0}
                 >
-                  {item.title.split('<br/>').map((line) => <span key={line}>{line}</span>)}
+                  {item.title.split('\n').map((line, lineIndex) => <span key={`${lineIndex}-${line}`}>{line}</span>)}
                 </button>
               );
             })}
           </div>
-          <p className="story-carousel-description" ref={storyDescriptionRef} aria-live="polite">{current.description}</p>
+          <p className="story-carousel-description" ref={storyDescriptionRef} aria-live="polite">{current?.description}</p>
         </div>
       </section>
       <section className="story home-energy">
@@ -185,9 +169,9 @@ function Home() {
           />
         </div>
         <div className="center-copy">
-          <h2>TAKE CONTROL OF<br />YOUR ENERGY FUTURE</h2>
-          <p>Experience clean, affordable energy while reducing your impact on the environment.</p>
-          <Link className="light-cta" href="/en/homeowner">Learn more</Link>
+          <h2>{home.energyTitle.split('\n').map((line, index) => <Fragment key={`${index}-${line}`}>{index > 0 && <br />}{line}</Fragment>)}</h2>
+          <p>{home.energyCopy}</p>
+          <Link className="light-cta" href={home.energyLinkHref}>{home.energyLinkLabel}</Link>
         </div>
         <div className="benefits"><span>Higher Development Efficiency</span><span>Maximum Power Generation</span><span>Competitive CAPEX</span><span>Lower OPEX</span><span>Inherent Safety</span></div>
       </section>
@@ -196,26 +180,87 @@ function Home() {
           <img src="/microinverter-energy-unit.png" alt="Power2G wall-mounted energy unit" loading="lazy" decoding="async" />
         </div>
         <div className="center-copy">
-          <h2>MICROINVERTER</h2>
-          <p>Efficient, easy to install, versatile in every scenario, and weatherproof — backed by a 25-year guarantee.</p>
-          <Link className="light-cta" href="/en/Microinverter">Learn more</Link>
+          <h2>{home.microTitle}</h2>
+          <p>{home.microCopy}</p>
+          <Link className="light-cta" href={home.microLinkHref}>{home.microLinkLabel}</Link>
         </div>
       </section>
       <section className="products-section">
-        <ProductCard title="M-COMBINER" text="Reliable solar power — engineered for safety and built to last." cls="combiner" href="/en/Combiner" />
-        <ProductCard title="M-GATEWAY" text="Go solar, get smart. Seamlessly manage and control your home's energy." cls="gateway" href="/en/atmozen-app" />
+        <div className="catalogue-heading"><h2>{home.catalogueTitle}</h2><p>{home.catalogueCopy}</p></div>
+        {products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}
       </section>
       <section className="app-section">
-        <span className="slot-label">Authorized app artwork slot</span>
-        <div className="center-copy">
-          <h2>POWER2GO-CLOUD &amp; ATMOZEN APP</h2>
-          <p>Effortlessly track, analyze, and optimize your energy usage.</p>
-          <Link className="light-cta" href="/en/atmozen-app">Learn more</Link>
-          <div className="phone-stage"><i className="phone side" /><i className="phone main" /><i className="phone side" /></div>
+        <div className="app-copy">
+          <h2>{home.appTitle}</h2>
+          <p>{home.appCopy}</p>
+          <Link className="light-cta" href={home.appLinkHref}>{home.appLinkLabel}</Link>
+        </div>
+        <div className="app-devices" role="img" aria-label="Three phone previews showing the Power2Go energy monitoring app">
+          <div className="app-phone app-phone-side app-phone-dashboard" aria-hidden="true">
+            <div className="phone-screen">
+              <div className="phone-status"><span>9:41</span><span>▮ ▮ ▰</span></div>
+              <div className="phone-toolbar"><span>‹</span><strong>HOME</strong><span>•••</span></div>
+              <div className="phone-tabs"><span>HOME</span><span>SOLAR</span><span>GRID</span></div>
+              <div className="phone-date"><span>‹　07/04/2026　›</span><span>Day⌄</span></div>
+              <small className="phone-muted">Consumed</small>
+              <strong className="phone-big-number">69.55 <small>kWh</small></strong>
+              <div className="phone-data-row"><span>☀ From Solar</span><strong>25.54 kWh</strong></div>
+              <div className="phone-data-row"><span>⌁ From Grid</span><strong>44.01 kWh</strong></div>
+              <div className="phone-chart">
+                <svg viewBox="0 0 220 100" preserveAspectRatio="none" aria-hidden="true">
+                  <path className="phone-chart-fill" d="M0 74 L12 61 24 68 36 42 48 52 60 39 72 45 84 26 96 53 108 57 120 33 132 46 144 18 156 39 168 48 180 29 192 44 204 37 220 48 V100 H0Z" />
+                  <polyline points="0,74 12,61 24,68 36,42 48,52 60,39 72,45 84,26 96,53 108,57 120,33 132,46 144,18 156,39 168,48 180,29 192,44 204,37 220,48" />
+                </svg>
+              </div>
+              <div className="phone-legend"><span>● Consumed</span><span>● From Solar</span></div>
+            </div>
+          </div>
+          <div className="app-phone app-phone-main" aria-hidden="true">
+            <div className="phone-notch" />
+            <div className="phone-screen">
+              <div className="phone-status"><span>9:41</span><span>▮ ▮ ▰</span></div>
+              <div className="phone-toolbar"><span>‹</span><strong>DEMO SITE</strong><span>★　▤</span></div>
+              <div className="phone-normal"><i /> Normal</div>
+              <div className="phone-power-stats"><div><strong>1.34 kW</strong><small>Solar</small></div><div><strong>1.36 kW</strong><small>Home</small></div></div>
+              <div className="phone-house">
+                <svg viewBox="0 0 200 170" aria-hidden="true">
+                  <defs><linearGradient id="house-wall" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#727978" /><stop offset="1" stopColor="#252b2c" /></linearGradient><linearGradient id="house-roof" x1="0" x2="1"><stop offset="0" stopColor="#69778a" /><stop offset="1" stopColor="#242e3c" /></linearGradient></defs>
+                  <path d="M20 70 95 27l82 29-78 48Z" fill="url(#house-roof)" stroke="#858a92" strokeWidth="2" />
+                  <path d="m27 75 72 39v50l-72-38Z" fill="#343a3b" stroke="#747b7c" />
+                  <path d="m99 114 71-45v53l-71 42Z" fill="url(#house-wall)" stroke="#747b7c" />
+                  <path d="m46 69 51-29 53 19-52 31Z" fill="#3c4657" stroke="#abb4c1" strokeWidth="1.5" />
+                  <path d="m72 54 53 28M98 40l53 28M63 74l52-30M81 85l52-30M100 96l52-30" fill="none" stroke="#8794a5" strokeWidth="1" />
+                  <path d="m45 94 22 12v27l-22-12Zm72 31 16-10v27l-16 10Z" fill="#101819" stroke="#80888a" />
+                  <path d="M88 128v28" stroke="#d7e1df" strokeWidth="2" />
+                  <circle cx="89" cy="127" r="4" fill="#39d4ae" />
+                </svg>
+              </div>
+              <small className="phone-muted">Today</small>
+              <div className="phone-today-cards"><div><small>Produced</small><strong>16.99 <small>kWh</small></strong></div><div><small>Consumed</small><strong>6.09 <small>kWh</small></strong></div></div>
+              <div className="phone-self-powered"><span>Self-Powered</span><strong>70.4%</strong><i><b /></i></div>
+            </div>
+          </div>
+          <div className="app-phone app-phone-side app-phone-details" aria-hidden="true">
+            <div className="phone-screen">
+              <div className="phone-status"><span>9:41</span><span>▮ ▮ ▰</span></div>
+              <div className="phone-toolbar"><span>‹</span><strong>Gateway Details</strong><span>♧</span></div>
+              <div className="phone-device-map"><span>▣</span><i /><b>▤</b><i /><span>●</span></div>
+              <div className="phone-section-title">Running Info</div>
+              <div className="phone-detail-row"><span>Status</span><strong>Normal</strong></div>
+              <div className="phone-detail-row"><span>Connected Devices</span><strong>6</strong></div>
+              <div className="phone-section-title">Grid</div>
+              <div className="phone-detail-row"><span>Grid Power (kW)</span><strong>-0.316</strong></div>
+              <div className="phone-detail-row"><span>Grid Voltage (V)</span><strong>221.2</strong></div>
+              <div className="phone-detail-row"><span>Grid Current (A)</span><strong>2.06</strong></div>
+              <div className="phone-section-title">Solar</div>
+              <div className="phone-detail-row"><span>Active Power</span><strong>1.694</strong></div>
+              <div className="phone-detail-row"><span>Reactive Power</span><strong>-0.037</strong></div>
+            </div>
+          </div>
         </div>
       </section>
       <section className="support-section">
-        <h2>SUPPORT</h2>
+        <h2>{home.supportTitle}</h2>
         <div className="support-grid">
           <SupportCard title="HOMEOWNERS" text="Custom solutions" href="/en/homeowner-support" cls="homeowner" />
           <SupportCard title="INSTALLERS" text="Support center" href="/en/installer-support" cls="installer" />
@@ -225,18 +270,37 @@ function Home() {
   );
 }
 
-function ProductCard({ title, text, cls, href }) { return <article className="product-card"><div className={`product-visual ${cls}`}/><h3>{title}</h3><p>{text}</p><Link href={href}>Learn more</Link></article>; }
+function ProductCard({ product, index }: { product: SiteProduct; index: number }) {
+  const visual = index % 2 === 0 ? 'combiner' : 'gateway';
+  const imageStyle = getProductImageStyle(product);
+  return <article className="product-card"><div className={`product-visual ${visual}`} style={imageStyle} role={product.imagePath ? 'img' : undefined} aria-label={product.imagePath ? `${product.name} product image` : undefined} aria-hidden={product.imagePath ? undefined : 'true'} /><h3>{product.name}</h3><p>{product.summary}</p><small>{product.category} · {product.stock} · {product.quantity}</small><Link href={product.href}>Learn more</Link></article>;
+}
 function SupportCard({ title, text, href, cls }) { return <article className="support-card"><div className={`support-image ${cls}`}/><div><h3>{title}</h3><p>{text}</p><Link href={href}>Learn more</Link></div></article>; }
 
-function RouteView({ path }) {
-  const data = routeData[path] || ['Page not found', 'Atmoce', 'The page could not be found.', 'Return to the homepage and continue exploring our clean-energy solutions.']; const [title, kicker, tagline, copy] = data; const isCalculator = path.includes('calculate'); const isForm = path.includes('contact') || path.includes('partner'); const isListing = path.includes('news') || path.includes('case-study') || path.includes('documentation');
-  return <main><section className="route-hero"><div className="route-hero-art"/><div className="route-hero-copy"><p className="eyebrow">{kicker.toUpperCase()}</p><h1>{title}</h1><p>{tagline}</p><Link className="light-cta" href="/en/contact-us">Talk to our team</Link></div></section><section className="route-content"><div className="route-intro"><p className="eyebrow">ATMOCE</p><h2>{tagline}</h2><p>{copy}</p></div>{isCalculator ? <Calculator/> : isForm ? <EnquiryForm/> : <div className="route-grid">{(isListing ? ['Plan with confidence', 'Built for real projects', 'Stay connected'] : ['Simple by design', 'Made to adapt', 'Ready for what’s next']).map((item, i) => <article key={item}><span>{String(i + 1).padStart(2, '0')}</span><h3>{item}</h3><p>Thoughtful information and practical guidance make the next clean-energy step easier to understand.</p></article>)}</div>}</section><section className="route-cta"><h2>Ready to take control of your energy future?</h2><Link className="light-cta" href="/en/contact-us">Learn more</Link></section></main>;
+function RouteView({ path, content }: { path: string; content: SiteContent }) {
+  const product = content.products.find((item) => item.href === path);
+  const page = content.pages[path] || (product ? {
+    title: product.name,
+    kicker: product.category,
+    tagline: product.summary,
+    copy: `${product.stock} · ${product.quantity}`,
+  } : {
+    title: 'Page not found',
+    kicker: 'Power2Go',
+    tagline: 'The page could not be found.',
+    copy: 'Return to the homepage and continue exploring our clean-energy solutions.',
+  });
+  const { title, kicker, tagline, copy } = page;
+  const isCalculator = path.includes('calculate');
+  const isForm = path.includes('contact') || path.includes('partner');
+  const isListing = path.includes('news') || path.includes('case-study') || path.includes('documentation');
+  return <main><section className="route-hero"><div className="route-hero-art" /><div className="route-hero-copy"><p className="eyebrow">{kicker.toUpperCase()}</p><h1>{title}</h1><p>{tagline}</p><Link className="light-cta" href="/en/contact-us">Talk to our team</Link></div></section><section className="route-content"><div className="route-intro"><p className="eyebrow">POWER2GO</p><h2>{tagline}</h2><p>{copy}</p></div>{isCalculator ? <Calculator /> : isForm ? <EnquiryForm /> : <div className="route-grid">{(isListing ? ['Plan with confidence', 'Built for real projects', 'Stay connected'] : ['Simple by design', 'Made to adapt', 'Ready for what’s next']).map((item, i) => <article key={item}><span>{String(i + 1).padStart(2, '0')}</span><h3>{item}</h3><p>Thoughtful information and practical guidance make the next clean-energy step easier to understand.</p></article>)}</div>}</section><section className="route-cta"><h2>Ready to take control of your energy future?</h2><Link className="light-cta" href="/en/contact-us">Learn more</Link></section></main>;
 }
 function Calculator() { const [result, setResult] = useState('Your estimate will appear here.'); return <form className="route-form" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const use = Number(f.get('use')) || 0; const sun = Number(f.get('sun')) || 1; setResult(`Estimated solar capacity: ${(use / (sun * 30 * 0.8)).toFixed(1)} kW. This is a planning estimate, not an engineering quote.`); }}><label>Monthly energy use (kWh)<input name="use" type="number" min="1" defaultValue="650" required/></label><label>Sunlight hours per day<input name="sun" type="number" min="1" max="12" defaultValue="5" required/></label><button className="form-submit">Estimate system size</button><output className="calculator-result">{result}</output></form>; }
 function EnquiryForm() { const [sent, setSent] = useState(false); if (sent) return <div className="form-success">Thank you. Your enquiry has been captured for this prototype.</div>; return <form className="route-form" onSubmit={(e) => { e.preventDefault(); setSent(true); }}><label>Name<input required placeholder="Your name"/></label><label>Email<input required type="email" placeholder="you@example.com"/></label><label>How can we help?<textarea rows={4} placeholder="Tell us what you need"/></label><button className="form-submit">Submit enquiry</button></form>; }
 
-function Footer() { return <footer><div className="footer-brand"><Image className="footer-logo" src="/power2g-logo-light.png" alt="Power2G" width={905} height={168}/><div className="socials" role="group" aria-label="Social media"><span role="img" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 3.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3 8.7h3.2V21H3zM8.2 8.7h3.1v1.7h.1c.4-.9 1.5-2 3.4-2 3.6 0 4.3 2.4 4.3 5.5V21h-3.2v-6.3c0-1.5 0-3.3-2-3.3s-2.3 1.6-2.3 3.2V21H8.2z"/></svg></span><span role="img" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.1l-4.8-6.3L6.6 22H3.5l7.3-8.4L3 2h6.3l4.3 5.8L18.9 2zm-1.1 18h1.7L8.3 3.9H6.5L17.8 20z"/></svg></span><span role="img" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.7 31.7 0 0 0 0 12a31.7 31.7 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.7 31.7 0 0 0 24 12a31.7 31.7 0 0 0-.5-5.8Z"/><path className="youtube-play" d="m9.6 15.8V8.2l6.4 3.8z"/></svg></span><span role="img" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle className="instagram-dot" cx="17.5" cy="6.8" r="1"/></svg></span><span role="img" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.1h-3.1V9c0-.9.3-1.6 1.6-1.6h1.7V4.6c-.3 0-1.4-.1-2.6-.1-2.6 0-4.3 1.6-4.3 4.5v1.9H7v3.1h2.9v8z"/></svg></span></div></div><FooterColumn title="Products" links={productLinks}/><FooterColumn title="Homeowners" links={nav.Homeowners}/><FooterColumn title="Business Owners" links={nav['Business Owners']}/><FooterColumn title="Installers" links={nav.Installers}/><div className="legal"><Link href="/en/policy/privacy-policy">Privacy Policy</Link>　|　<Link href="/en/policy/legal-disclaimer">Legal Disclaimer</Link><br/><small>Copyright © 2025 POWER2GO Holding B.V. All Rights Reserved</small></div></footer>; }
+function Footer({ products }: { products: SiteProduct[] }) { return <footer><div className="footer-brand"><Image className="footer-logo" src="/power2g-logo-light.png" alt="Power2G" width={905} height={168} /><div className="socials" role="group" aria-label="Social media"><span role="img" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 3.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3 8.7h3.2V21H3zM8.2 8.7h3.1v1.7h.1c.4-.9 1.5-2 3.4-2 3.6 0 4.3 2.4 4.3 5.5V21h-3.2v-6.3c0-1.5 0-3.3-2-3.3s-2.3 1.6-2.3 3.2V21H8.2z" /></svg></span><span role="img" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.1l-4.8-6.3L6.6 22H3.5l7.3-8.4L3 2h6.3l4.3 5.8L18.9 2zm-1.1 18h1.7L8.3 3.9H6.5L17.8 20z" /></svg></span><span role="img" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.7 31.7 0 0 0 0 12a31.7 31.7 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.7 31.7 0 0 0 24 12a31.7 31.7 0 0 0-.5-5.8Z" /><path className="youtube-play" d="m9.6 15.8V8.2l6.4 3.8z" /></svg></span><span role="img" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle className="instagram-dot" cx="17.5" cy="6.8" r="1" /></svg></span><span role="img" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.1h-3.1V9c0-.9.3-1.6 1.6-1.6h1.7V4.6c-.3 0-1.4-.1-2.6-.1-2.6 0-4.3 1.6-4.3 4.5v1.9H7v3.1h2.9v8z" /></svg></span></div></div><FooterColumn title="Products" links={products.map((product) => [product.name, product.href])} /><FooterColumn title="Homeowners" links={nav.Homeowners} /><FooterColumn title="Business Owners" links={nav['Business Owners']} /><FooterColumn title="Installers" links={nav.Installers} /><div className="legal"><Link href="/en/policy/privacy-policy">Privacy Policy</Link>　|　<Link href="/en/policy/legal-disclaimer">Legal Disclaimer</Link><br /><small>Copyright © 2025 POWER2GO Holding B.V. All Rights Reserved</small></div></footer>; }
 function FooterColumn({ title, links }) { return <div className="footer-col"><h3>{title}</h3>{links.map(([text, href]) => <Link key={href} href={href}>{text}</Link>)}</div>; }
 
-type SiteShellProps = { routePath?: string };
-export default function SiteShell({ routePath }: SiteShellProps) { const [mobileOpen, setMobileOpen] = useState(false); const [cookie, setCookie] = useState(false); useEffect(() => setCookie(!localStorage.getItem('atmoce-cookie-choice')), []); return <><Header mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/>{routePath ? <RouteView path={routePath}/> : <Home/>}<Footer/><button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>⌃</button>{cookie && <div className="cookie"><p>We use cookies to personalize and enhance your browsing experience on our websites.</p><div className="cookie-actions"><button onClick={() => { localStorage.setItem('atmoce-cookie-choice', 'accepted'); setCookie(false); }}>Accept</button><button onClick={() => { localStorage.setItem('atmoce-cookie-choice', 'rejected'); setCookie(false); }}>Reject</button></div></div>}</>; }
+type SiteShellProps = { routePath?: string; content: SiteContent };
+export default function SiteShell({ routePath, content }: SiteShellProps) { const [mobileOpen, setMobileOpen] = useState(false); const [cookie, setCookie] = useState(false); useEffect(() => setCookie(!localStorage.getItem('atmoce-cookie-choice')), []); return <><Header mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} products={content.products} />{routePath ? <RouteView path={routePath} content={content} /> : <Home home={content.home} products={content.products} />}<Footer products={content.products} /><button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>⌃</button>{cookie && <div className="cookie"><p>We use cookies to personalize and enhance your browsing experience on our websites.</p><div className="cookie-actions"><button onClick={() => { localStorage.setItem('atmoce-cookie-choice', 'accepted'); setCookie(false); }}>Accept</button><button onClick={() => { localStorage.setItem('atmoce-cookie-choice', 'rejected'); setCookie(false); }}>Reject</button></div></div>}</>; }

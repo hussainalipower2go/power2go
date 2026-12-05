@@ -8,7 +8,7 @@ const montserrat = Montserrat({
 });
 
 export const metadata = {
-  title: 'ATMOCE — Renewable Energy',
+  title: 'POWER2GO — Renewable Energy',
   description: 'Connected renewable energy solutions for homes, businesses, and installers.',
 };
 

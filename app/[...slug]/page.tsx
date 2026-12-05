@@ -1,11 +1,10 @@
 import SiteShell from '../site-shell';
-import { routeData } from '../route-data';
+import { getSiteContent } from '../../lib/site-content';
 
-export function generateStaticParams() {
-  return Object.keys(routeData).map((path) => ({ slug: path.replace(/^\//, '').split('/') }));
-}
+export const dynamic = 'force-dynamic';
 
-export default function RoutePage({ params }) {
+export default async function RoutePage({ params }: { params: { slug: string[] } }) {
   const path = `/${params.slug.join('/')}`;
-  return <SiteShell routePath={path} />;
+  const content = await getSiteContent();
+  return <SiteShell routePath={path} content={content} />;
 }
