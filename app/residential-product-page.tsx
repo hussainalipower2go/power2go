@@ -32,7 +32,7 @@ function WallMountLandingPage() {
         </div>
         <img
           className={styles.heroProduct}
-          src="/wall-mount-battery-cutout.png"
+          src="/wall-mount-perspective.png"
           alt="Power2GO Wall Mount 5kWh Battery"
         />
       </div>
@@ -74,6 +74,7 @@ function WallMountLandingPage() {
         <article className={`${styles.bentoCard} ${styles.compactCard}`}>
           <h3>Compact wall-mounted design</h3>
           <p>A considered footprint for contemporary homes.</p>
+          <img className={styles.compactBattery} src="/wall-mount-front.png" alt="Front view of the Power2GO Wall Mount battery" loading="lazy" />
         </article>
         <article className={`${styles.bentoCard} ${styles.homeCard}`}>
           <h3>Designed for modern homes</h3>
@@ -83,7 +84,7 @@ function WallMountLandingPage() {
             <h3>Ready for everyday energy.</h3>
             <p>Intelligent energy storage made for modern homes.</p>
           </div>
-          <img className={styles.cardBattery} src="/wall-mount-battery-render.png" alt="Power2GO Wall Mount battery" loading="lazy" />
+          <img className={styles.cardBattery} src="/wall-mount-perspective.png" alt="Perspective view of the Power2GO Wall Mount battery" loading="lazy" />
         </article>
         <article className={`${styles.bentoCard} ${styles.ratingCard}`}>
           <strong>IP21</strong>
@@ -103,7 +104,7 @@ function WallMountLandingPage() {
         <img className={styles.capacityHome} src="/wall-mount-hero.svg" alt="Contemporary home with a Power2GO battery installation" loading="lazy" />
         <img className={styles.capacitySolar} src="/twilight-home-power2go-battery.png" alt="Modern home with rooftop solar and a wall-mounted battery" loading="lazy" />
         <strong className={styles.galleryCapacity}>5kWh</strong>
-        <img className={styles.galleryBattery} src="/wall-mount-battery-render.png" alt="Power2GO Wall Mount 5kWh Battery" loading="lazy" />
+        <img className={styles.galleryBattery} src="/wall-mount-perspective.png" alt="Power2GO Wall Mount 5kWh Battery" loading="lazy" />
       </div>
     </section>
 
@@ -141,7 +142,7 @@ function WallMountLandingPage() {
       </div>
       <div className={styles.reliabilityGrid}>
         <article className={`${styles.reliabilityTile} ${styles.protectionTile}`}>
-          <img src="/microinverter-energy-unit.png" alt="Close-up of the Power2GO battery and display" loading="lazy" />
+          <img src="/wall-mount-perspective.png" alt="Perspective view of the Power2GO battery and display" loading="lazy" />
           <div>
             <h3>Intelligent protection</h3>
             <p>Smart battery management supports reliable home energy storage.</p>
@@ -173,7 +174,7 @@ function WallMountLandingPage() {
         <h2 id="specifications-title">Technical specifications</h2>
       </div>
       <div className={styles.specificationsLayout}>
-        <img className={styles.specificationProduct} src="/wall-mount-battery-render.png" alt="Power2GO Wall Mount 5kWh Battery" loading="lazy" />
+        <img className={styles.specificationProduct} src="/wall-mount-front.png" alt="Front-facing Power2GO Wall Mount 5kWh Battery" loading="lazy" />
         <table className={styles.specificationTable}>
           <tbody>
             <tr><th scope="row">Product</th><td>Wall Mount Battery</td></tr>

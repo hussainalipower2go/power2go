@@ -117,15 +117,17 @@
 }
 
 .heroProduct {
-  position: relative;
+  position: absolute;
   z-index: 1;
   display: block;
-  width: min(100%, 45vw);
+  top: 52%;
+  left: 73%;
+  width: 46vw;
   height: min(72vh, 680px);
-  margin-right: -4vw;
-  justify-self: end;
+  margin: 0;
   object-fit: contain;
   object-position: center;
+  transform: translate(-50%, -50%);
   animation: hero-product-in 1s .12s ease-out both;
 }
 
@@ -314,6 +316,28 @@
   background: linear-gradient(135deg, #eceeef, #f9f9f9);
 }
 
+.compactCard h3,
+.compactCard > p {
+  position: relative;
+  z-index: 1;
+  max-width: 52%;
+}
+
+.compactCard > p {
+  margin-top: 10px;
+}
+
+.compactBattery {
+  position: absolute;
+  z-index: 0;
+  right: 3%;
+  bottom: 0;
+  width: 42%;
+  height: 90%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .16));
+}
+
 .homeCard {
   grid-area: home;
   background:
@@ -419,8 +443,8 @@
 
 .galleryCapacity {
   position: absolute;
-  z-index: 3;
-  top: 38%;
+  z-index: 1;
+  top: 30%;
   left: 50%;
   color: #171717;
   font-size: clamp(120px, 9.2vw, 176px);
@@ -607,7 +631,8 @@
 }
 
 .protectionTile > img {
-  object-position: 60% center;
+  object-fit: contain;
+  object-position: center;
 }
 
 .homeTile > img {
@@ -704,14 +729,14 @@
 .specificationsLayout {
   display: grid;
   max-width: 1200px;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 48%) minmax(0, 48%);
   align-items: center;
-  gap: clamp(32px, 7vw, 100px);
+  gap: 4%;
   margin: 0 auto;
 }
 
 .specificationProduct {
-  width: 90%;
+  width: 88%;
   height: clamp(300px, 34vw, 450px);
   justify-self: center;
   object-fit: contain;
@@ -860,21 +885,19 @@
 @keyframes hero-product-in {
   from {
     opacity: 0;
-    transform: translate(2%, 10px);
+    transform: translate(-50%, calc(-50% + 10px));
   }
   to {
     opacity: 1;
-    transform: translate(2%, 0);
+    transform: translate(-50%, -50%);
   }
 }
 
 @keyframes reveal-up {
   from {
-    opacity: 0;
     transform: translateY(18px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -900,7 +923,7 @@
 
 @keyframes hero-product-parallax {
   to {
-    transform: translate(2%, 28px);
+    transform: translate(-50%, calc(-50% + 28px));
   }
 }
 
@@ -948,10 +971,14 @@
   }
 
   .heroProduct {
-    width: min(100%, 680px);
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(72vw, 680px);
     height: min(46vh, 440px);
-    margin-right: 0;
+    transform: none;
     justify-self: center;
+    animation: none;
   }
 
   .scrollCue {
@@ -1012,7 +1039,7 @@
   }
 
   .specificationsLayout {
-    gap: 32px;
+    gap: 4%;
   }
 }
 
@@ -1038,6 +1065,7 @@
   }
 
   .heroProduct {
+    width: min(100%, 680px);
     height: 56vw;
     min-height: 240px;
     max-height: 340px;
