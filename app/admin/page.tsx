@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { defaultSiteContent, getProductFrameStyle, getProductImageUrl, type SiteContent } from '../site-content';
+import { defaultSiteContent, getProductFrameStyle, getProductImageUrl, PRODUCT_CATEGORIES, type SiteContent } from '../site-content';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
 import styles from './admin.module.css';
 
@@ -642,7 +642,10 @@ export default function AdminPage() {
           }
         }}>
           <label>Product name<input name="name" required defaultValue={productToEdit.name} autoFocus /></label>
-          <label>Category<input name="category" required defaultValue={productToEdit.category} /></label>
+          <label>Category<select name="category" required defaultValue={productToEdit.category}>
+            {PRODUCT_CATEGORIES.map((category) => <option key={category}>{category}</option>)}
+            {!PRODUCT_CATEGORIES.some((category) => category.toLowerCase() === productToEdit.category.toLowerCase()) && <option value={productToEdit.category}>{productToEdit.category} (current category)</option>}
+          </select></label>
           <label>Website summary<input name="summary" required defaultValue={productToEdit.summary} /></label>
           <ProductImageEditor product={productToEdit} />
           <label>Availability<select name="stock" defaultValue={productToEdit.stock}><option>In stock</option><option>Low stock</option><option>Available</option></select></label>
@@ -693,7 +696,10 @@ export default function AdminPage() {
           setNewProductOpen(false);
         }}>
           <label>Product name<input name="name" required placeholder="Product name" autoFocus /></label>
-          <label>Category<input name="category" required placeholder="e.g. Energy systems" /></label>
+          <label>Category<select name="category" required defaultValue="">
+            <option value="" disabled>Choose a product category</option>
+            {PRODUCT_CATEGORIES.map((category) => <option key={category}>{category}</option>)}
+          </select></label>
           <label>Website summary<input name="summary" required placeholder="Short product description" /></label>
           <ProductImageEditor />
           <label>Availability<select name="stock" defaultValue="In stock"><option>In stock</option><option>Low stock</option><option>Available</option></select></label>

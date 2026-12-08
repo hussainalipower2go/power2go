@@ -4,7 +4,31 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { gsap } from 'gsap';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { getProductImageStyle, type SiteContent, type SiteProduct } from './site-content';
+import { getProductImageStyle, PRODUCT_CATEGORIES, type SiteContent, type SiteProduct } from './site-content';
+import ResidentialProductPage from './residential-product-page';
+
+const productCategoryDetails: Record<(typeof PRODUCT_CATEGORIES)[number], { slug: string; eyebrow: string; description: string }> = {
+  'HV Racks': {
+    slug: 'hv-racks',
+    eyebrow: 'HIGH-VOLTAGE STORAGE',
+    description: 'Explore rack-based storage solutions for high-voltage energy systems.',
+  },
+  'LV Racks': {
+    slug: 'lv-racks',
+    eyebrow: 'LOW-VOLTAGE STORAGE',
+    description: 'Browse modular rack options for low-voltage energy systems.',
+  },
+  'Portable Battery': {
+    slug: 'portable-battery',
+    eyebrow: 'POWER THAT MOVES',
+    description: 'Portable battery solutions for flexible power wherever it is needed.',
+  },
+  Residential: {
+    slug: 'residential',
+    eyebrow: 'ENERGY FOR YOUR HOME',
+    description: 'Discover energy products designed for residential power needs.',
+  },
+};
 
 const nav: Record<string, [string, string][]> = {
   Homeowners: [['Overview', '/en/homeowner'], ['Find Solutions', '/en/calculate-tool']],
@@ -14,14 +38,15 @@ const nav: Record<string, [string, string][]> = {
   Explore: [['About Us', '/en/about-us'], ['Case Study', '/en/case-study'], ['News', '/en/news'], ['Contact Us', '/en/contact-us']],
 };
 
-function Header({ mobileOpen, setMobileOpen, products }: { mobileOpen: boolean; setMobileOpen: (open: boolean) => void; products: SiteProduct[] }) {
+function Header({ mobileOpen, setMobileOpen, products, residentialPage }: { mobileOpen: boolean; setMobileOpen: (open: boolean) => void; products: SiteProduct[]; residentialPage: boolean }) {
   const [activeMenu, setActiveMenu] = useState(null);
   const [activeMenuLeft, setActiveMenuLeft] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const onScroll = () => setScrolled(window.scrollY > 80); window.addEventListener('scroll', onScroll); return () => window.removeEventListener('scroll', onScroll); }, []);
   const openMenu = (label, left) => { setActiveMenu(label); setActiveMenuLeft(left); };
-  return <header className={`site-header ${scrolled || activeMenu ? 'scrolled menu-open' : ''}`} onMouseLeave={() => setActiveMenu(null)}>
-    <Link className="brand" href="/" aria-label="Power2Go home"><Image className="brand-logo" src={scrolled || activeMenu ? '/power2g-logo.png' : '/power2g-logo-light.png'} alt="Power2Go" width={905} height={168} priority /></Link>
+  const darkHeader = residentialPage || scrolled || activeMenu;
+  return <header className={`site-header ${residentialPage ? 'product-site-header' : ''} ${scrolled || activeMenu ? 'scrolled menu-open' : ''}`} onMouseLeave={() => setActiveMenu(null)}>
+    <Link className="brand" href="/" aria-label="Power2Go home"><Image className="brand-logo" src={darkHeader ? '/power2g-logo.png' : '/power2g-logo-light.png'} alt="Power2Go" width={905} height={168} priority /></Link>
     <nav className="desktop-nav" aria-label="Primary navigation"><button className={activeMenu === 'Products' ? 'active' : ''} onMouseEnter={(event) => openMenu('Products', event.currentTarget.getBoundingClientRect().left)} onClick={(event) => openMenu('Products', event.currentTarget.getBoundingClientRect().left)}>Products</button>{Object.keys(nav).map((label) => <button key={label} className={activeMenu === label ? 'active' : ''} onMouseEnter={(event) => openMenu(label, event.currentTarget.getBoundingClientRect().left)} onClick={(event) => openMenu(label, event.currentTarget.getBoundingClientRect().left)}>{label}</button>)}</nav>
     <div className="header-actions"><button className="icon-btn menu-btn" onClick={() => setMobileOpen(!mobileOpen)} aria-expanded={mobileOpen} aria-label="Open menu">☰</button></div>
     {activeMenu && <DesktopMenu label={activeMenu} close={() => setActiveMenu(null)} left={activeMenuLeft} products={products} />}
@@ -185,10 +210,7 @@ function Home({ home, products }: { home: SiteContent['home']; products: SitePro
           <Link className="light-cta" href={home.microLinkHref}>{home.microLinkLabel}</Link>
         </div>
       </section>
-      <section className="products-section">
-        <div className="catalogue-heading"><h2>{home.catalogueTitle}</h2><p>{home.catalogueCopy}</p></div>
-        {products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}
-      </section>
+      <ProductCatalogue home={home} products={products} />
       <section className="app-section">
         <div className="app-copy">
           <h2>{home.appTitle}</h2>
@@ -270,15 +292,57 @@ function Home({ home, products }: { home: SiteContent['home']; products: SitePro
   );
 }
 
+function ProductCatalogue({ home, products }: { home: SiteContent['home']; products: SiteProduct[] }) {
+  const categories = PRODUCT_CATEGORIES.map((category) => ({
+    category,
+    ...productCategoryDetails[category],
+    products: products.filter((product) => product.category.trim().toLowerCase() === category.toLowerCase()),
+  })).filter((group) => group.products.length > 0);
+  const uncategorizedProducts = products.filter((product) =>
+    !PRODUCT_CATEGORIES.some((category) => product.category.trim().toLowerCase() === category.toLowerCase()),
+  );
+
+  return <section className="products-section" aria-labelledby="catalogue-title">
+    <div className="catalogue-heading"><h2 id="catalogue-title">{home.catalogueTitle}</h2><p>{home.catalogueCopy}</p></div>
+    <nav className="product-category-nav" aria-label="Product categories">
+      {categories.map((group) => <a key={group.slug} href={`#product-category-${group.slug}`}>{group.category}</a>)}
+      {uncategorizedProducts.length > 0 && <a href="#product-category-other">Other products</a>}
+    </nav>
+    {categories.map((group) => <section className={`product-category product-category--${group.slug}`} id={`product-category-${group.slug}`} key={group.category} aria-labelledby={`product-heading-${group.slug}`}>
+      <div className="product-category-heading">
+        <p className="product-category-eyebrow">{group.eyebrow}</p>
+        <h3 id={`product-heading-${group.slug}`}>{group.category}</h3>
+        <p>{group.description}</p>
+      </div>
+      <div className="product-category-grid">
+        {group.products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}
+      </div>
+    </section>)}
+    {uncategorizedProducts.length > 0 && <section className="product-category product-category--other" id="product-category-other" aria-labelledby="product-heading-other">
+      <div className="product-category-heading">
+        <p className="product-category-eyebrow">MORE POWER2GO SOLUTIONS</p>
+        <h3 id="product-heading-other">Other products</h3>
+        <p>Browse our additional energy products and services.</p>
+      </div>
+      <div className="product-category-grid">
+        {uncategorizedProducts.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}
+      </div>
+    </section>}
+  </section>;
+}
+
 function ProductCard({ product, index }: { product: SiteProduct; index: number }) {
   const visual = index % 2 === 0 ? 'combiner' : 'gateway';
   const imageStyle = getProductImageStyle(product);
-  return <article className="product-card"><div className={`product-visual ${visual}`} style={imageStyle} role={product.imagePath ? 'img' : undefined} aria-label={product.imagePath ? `${product.name} product image` : undefined} aria-hidden={product.imagePath ? undefined : 'true'} /><h3>{product.name}</h3><p>{product.summary}</p><small>{product.category} · {product.stock} · {product.quantity}</small><Link href={product.href}>Learn more</Link></article>;
+  return <article className={`product-card product-card--${visual}`}><div className={`product-visual ${visual}`} style={imageStyle} role={product.imagePath ? 'img' : undefined} aria-label={product.imagePath ? `${product.name} product image` : undefined} aria-hidden={product.imagePath ? undefined : 'true'} /><div className="product-card-copy"><h4>{product.name}</h4><p>{product.summary}</p><small>{product.stock} · {product.quantity}</small><Link href={product.href}>Learn more <span aria-hidden="true">→</span></Link></div></article>;
 }
 function SupportCard({ title, text, href, cls }) { return <article className="support-card"><div className={`support-image ${cls}`}/><div><h3>{title}</h3><p>{text}</p><Link href={href}>Learn more</Link></div></article>; }
 
 function RouteView({ path, content }: { path: string; content: SiteContent }) {
   const product = content.products.find((item) => item.href === path);
+  if (product && path.startsWith('/en/products/') && !content.pages[path] && product.category.trim().toLowerCase() === 'residential') {
+    return <ResidentialProductPage product={product} products={content.products} />;
+  }
   const page = content.pages[path] || (product ? {
     title: product.name,
     kicker: product.category,
@@ -299,8 +363,21 @@ function RouteView({ path, content }: { path: string; content: SiteContent }) {
 function Calculator() { const [result, setResult] = useState('Your estimate will appear here.'); return <form className="route-form" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const use = Number(f.get('use')) || 0; const sun = Number(f.get('sun')) || 1; setResult(`Estimated solar capacity: ${(use / (sun * 30 * 0.8)).toFixed(1)} kW. This is a planning estimate, not an engineering quote.`); }}><label>Monthly energy use (kWh)<input name="use" type="number" min="1" defaultValue="650" required/></label><label>Sunlight hours per day<input name="sun" type="number" min="1" max="12" defaultValue="5" required/></label><button className="form-submit">Estimate system size</button><output className="calculator-result">{result}</output></form>; }
 function EnquiryForm() { const [sent, setSent] = useState(false); if (sent) return <div className="form-success">Thank you. Your enquiry has been captured for this prototype.</div>; return <form className="route-form" onSubmit={(e) => { e.preventDefault(); setSent(true); }}><label>Name<input required placeholder="Your name"/></label><label>Email<input required type="email" placeholder="you@example.com"/></label><label>How can we help?<textarea rows={4} placeholder="Tell us what you need"/></label><button className="form-submit">Submit enquiry</button></form>; }
 
-function Footer({ products }: { products: SiteProduct[] }) { return <footer><div className="footer-brand"><Image className="footer-logo" src="/power2g-logo-light.png" alt="Power2G" width={905} height={168} /><div className="socials" role="group" aria-label="Social media"><span role="img" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 3.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3 8.7h3.2V21H3zM8.2 8.7h3.1v1.7h.1c.4-.9 1.5-2 3.4-2 3.6 0 4.3 2.4 4.3 5.5V21h-3.2v-6.3c0-1.5 0-3.3-2-3.3s-2.3 1.6-2.3 3.2V21H8.2z" /></svg></span><span role="img" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.1l-4.8-6.3L6.6 22H3.5l7.3-8.4L3 2h6.3l4.3 5.8L18.9 2zm-1.1 18h1.7L8.3 3.9H6.5L17.8 20z" /></svg></span><span role="img" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.7 31.7 0 0 0 0 12a31.7 31.7 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.7 31.7 0 0 0 24 12a31.7 31.7 0 0 0-.5-5.8Z" /><path className="youtube-play" d="m9.6 15.8V8.2l6.4 3.8z" /></svg></span><span role="img" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle className="instagram-dot" cx="17.5" cy="6.8" r="1" /></svg></span><span role="img" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.1h-3.1V9c0-.9.3-1.6 1.6-1.6h1.7V4.6c-.3 0-1.4-.1-2.6-.1-2.6 0-4.3 1.6-4.3 4.5v1.9H7v3.1h2.9v8z" /></svg></span></div></div><FooterColumn title="Products" links={products.map((product) => [product.name, product.href])} /><FooterColumn title="Homeowners" links={nav.Homeowners} /><FooterColumn title="Business Owners" links={nav['Business Owners']} /><FooterColumn title="Installers" links={nav.Installers} /><div className="legal"><Link href="/en/policy/privacy-policy">Privacy Policy</Link>　|　<Link href="/en/policy/legal-disclaimer">Legal Disclaimer</Link><br /><small>Copyright © 2025 POWER2GO Holding B.V. All Rights Reserved</small></div></footer>; }
+function Footer({ products, compact = false }: { products: SiteProduct[]; compact?: boolean }) { return <footer className={compact ? 'residential-footer' : undefined}><div className="footer-brand"><Image className="footer-logo" src="/power2g-logo-light.png" alt="Power2G" width={905} height={168} /><div className="socials" role="group" aria-label="Social media"><span role="img" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 3.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3 8.7h3.2V21H3zM8.2 8.7h3.1v1.7h.1c.4-.9 1.5-2 3.4-2 3.6 0 4.3 2.4 4.3 5.5V21h-3.2v-6.3c0-1.5 0-3.3-2-3.3s-2.3 1.6-2.3 3.2V21H8.2z" /></svg></span><span role="img" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.1l-4.8-6.3L6.6 22H3.5l7.3-8.4L3 2h6.3l4.3 5.8L18.9 2zm-1.1 18h1.7L8.3 3.9H6.5L17.8 20z" /></svg></span><span role="img" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.7 31.7 0 0 0 0 12a31.7 31.7 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.7 31.7 0 0 0 24 12a31.7 31.7 0 0 0-.5-5.8Z" /><path className="youtube-play" d="m9.6 15.8V8.2l6.4 3.8z" /></svg></span><span role="img" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle className="instagram-dot" cx="17.5" cy="6.8" r="1" /></svg></span><span role="img" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.1h-3.1V9c0-.9.3-1.6 1.6-1.6h1.7V4.6c-.3 0-1.4-.1-2.6-.1-2.6 0-4.3 1.6-4.3 4.5v1.9H7v3.1h2.9v8z" /></svg></span></div></div><FooterColumn title="Products" links={products.map((product) => [product.name, product.href])} /><FooterColumn title="Homeowners" links={nav.Homeowners} /><FooterColumn title="Business Owners" links={nav['Business Owners']} /><FooterColumn title="Installers" links={nav.Installers} /><div className="legal"><Link href="/en/policy/privacy-policy">Privacy Policy</Link>　|　<Link href="/en/policy/legal-disclaimer">{compact ? 'Terms and Conditions' : 'Legal Disclaimer'}</Link><br /><small>Copyright © 2025 POWER2GO Holding B.V. All Rights Reserved</small></div></footer>; }
 function FooterColumn({ title, links }) { return <div className="footer-col"><h3>{title}</h3>{links.map(([text, href]) => <Link key={href} href={href}>{text}</Link>)}</div>; }
 
 type SiteShellProps = { routePath?: string; content: SiteContent };
-export default function SiteShell({ routePath, content }: SiteShellProps) { const [mobileOpen, setMobileOpen] = useState(false); const [cookie, setCookie] = useState(false); useEffect(() => setCookie(!localStorage.getItem('atmoce-cookie-choice')), []); return <><Header mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} products={content.products} />{routePath ? <RouteView path={routePath} content={content} /> : <Home home={content.home} products={content.products} />}<Footer products={content.products} /><button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>⌃</button>{cookie && <div className="cookie"><p>We use cookies to personalize and enhance your browsing experience on our websites.</p><div className="cookie-actions"><button onClick={() => { localStorage.setItem('atmoce-cookie-choice', 'accepted'); setCookie(false); }}>Accept</button><button onClick={() => { localStorage.setItem('atmoce-cookie-choice', 'rejected'); setCookie(false); }}>Reject</button></div></div>}</>; }
+export default function SiteShell({ routePath, content }: SiteShellProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [cookie, setCookie] = useState(false);
+  const currentProduct = routePath ? content.products.find((product) => product.href === routePath) : undefined;
+  const isResidentialProduct = currentProduct?.category.trim().toLowerCase() === 'residential';
+  useEffect(() => setCookie(!localStorage.getItem('atmoce-cookie-choice')), []);
+  return <>
+    <Header mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} products={content.products} residentialPage={Boolean(isResidentialProduct)} />
+    {routePath ? <RouteView path={routePath} content={content} /> : <Home home={content.home} products={content.products} />}
+    <Footer products={content.products} />
+    <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>⌃</button>
+    {cookie && <div className="cookie"><p>We use cookies to personalize and enhance your browsing experience on our websites.</p><div className="cookie-actions"><button onClick={() => { localStorage.setItem('atmoce-cookie-choice', 'accepted'); setCookie(false); }}>Accept</button><button onClick={() => { localStorage.setItem('atmoce-cookie-choice', 'rejected'); setCookie(false); }}>Reject</button></div></div>}
+  </>;
+}

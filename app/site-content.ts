@@ -8,6 +8,8 @@ export type RouteContent = {
   copy: string;
 };
 
+export const PRODUCT_CATEGORIES = ['HV Racks', 'LV Racks', 'Portable Battery', 'Residential'] as const;
+
 export type SiteProduct = {
   id: string;
   name: string;
