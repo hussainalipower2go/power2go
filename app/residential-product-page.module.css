@@ -582,15 +582,28 @@
 }
 
 .appPreviewPlaceholder {
+  position: relative;
   width: min(23vw, 240px);
   height: min(39vw, 410px);
   min-width: 150px;
   min-height: 280px;
+  overflow: hidden;
   margin: 0 auto;
   border: 8px solid rgba(255, 255, 255, .86);
   border-radius: 32px;
   background: rgba(255, 255, 255, .18);
   box-shadow: 0 22px 55px rgba(25, 38, 48, .12);
+}
+
+.appPreviewDashboard {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  border-radius: 22px;
+  background: #08090b;
+  object-fit: contain;
+  object-position: center;
 }
 
 .cloudBar {

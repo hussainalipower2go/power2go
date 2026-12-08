@@ -126,7 +126,9 @@ function WallMountLandingPage() {
       </div>
       <div className={styles.monitoringVisuals}>
         <img src="/twilight-home-power2go-battery.png" alt="Solar-powered home with a Power2GO battery" loading="lazy" />
-        <div className={styles.appPreviewPlaceholder} aria-hidden="true" />
+        <div className={styles.appPreviewPlaceholder} aria-hidden="true">
+          <img className={styles.appPreviewDashboard} src="/power2go-cloud-dashboard.png" alt="" loading="lazy" />
+        </div>
       </div>
     </section>
 
