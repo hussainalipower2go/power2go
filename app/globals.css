@@ -124,6 +124,23 @@ footer{
   align-items:flex-start;
 }
 
+@media(max-width:900px){
+  .site-header{
+    padding-inline:18px;
+    gap:0;
+  }
+
+  .site-header.mobile-menu-open{
+    background:#fff;
+    color:#111;
+  }
+
+  .site-header.mobile-menu-open .menu-btn{
+    position:relative;
+    z-index:41;
+  }
+}
+
 .cookie{
   box-sizing:border-box;
 }

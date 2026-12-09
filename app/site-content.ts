@@ -26,6 +26,8 @@ export type SiteProduct = {
   imagePositionX?: number;
   imagePositionY?: number;
   imageFrameCustomized?: boolean;
+  heroTitleFontSize?: number;
+  heroTitleLineHeight?: number;
 };
 
 export type SiteContent = {
@@ -181,7 +183,9 @@ function isSiteProduct(value: unknown): value is SiteProduct {
     (value.imageFit === undefined || value.imageFit === 'cover' || value.imageFit === 'contain') &&
     (value.imagePositionX === undefined || (typeof value.imagePositionX === 'number' && Number.isInteger(value.imagePositionX) && value.imagePositionX >= 0 && value.imagePositionX <= 100)) &&
     (value.imagePositionY === undefined || (typeof value.imagePositionY === 'number' && Number.isInteger(value.imagePositionY) && value.imagePositionY >= 0 && value.imagePositionY <= 100)) &&
-    (value.imageFrameCustomized === undefined || typeof value.imageFrameCustomized === 'boolean');
+    (value.imageFrameCustomized === undefined || typeof value.imageFrameCustomized === 'boolean') &&
+    (value.heroTitleFontSize === undefined || (typeof value.heroTitleFontSize === 'number' && Number.isInteger(value.heroTitleFontSize) && value.heroTitleFontSize >= 48 && value.heroTitleFontSize <= 96)) &&
+    (value.heroTitleLineHeight === undefined || (typeof value.heroTitleLineHeight === 'number' && Number.isFinite(value.heroTitleLineHeight) && value.heroTitleLineHeight >= 0.9 && value.heroTitleLineHeight <= 1.4));
 }
 
 export function getProductImageUrl(imagePath?: string) {

@@ -594,11 +594,15 @@ export default function AdminPage() {
           const quantity = String(form.get('quantity')).trim();
           const stock = String(form.get('stock'));
           const summary = String(form.get('summary')).trim();
+          const heroTitleFontSize = Number(form.get('heroTitleFontSize'));
+          const heroTitleLineHeight = Number(form.get('heroTitleLineHeight'));
           const useImageGradient = form.get('useImageGradient') === 'on';
           const gradientStart = String(form.get('gradientStart') ?? '');
           const gradientEnd = String(form.get('gradientEnd') ?? '');
           const imageFrame = readProductImageFrame(form);
           if (!name || !category || !quantity || !summary) { setFormError('Complete each field before saving the product.'); return; }
+          if (productToEdit.id === 'wall-mount' && (!Number.isInteger(heroTitleFontSize) || heroTitleFontSize < 48 || heroTitleFontSize > 96)) { setFormError('Set the hero title font size between 48 and 96 pixels.'); return; }
+          if (productToEdit.id === 'wall-mount' && (!Number.isFinite(heroTitleLineHeight) || heroTitleLineHeight < 0.9 || heroTitleLineHeight > 1.4)) { setFormError('Set the hero title line height between 0.90 and 1.40.'); return; }
           if (!imageFrame) { setFormError('Choose valid image framing settings before saving.'); return; }
           if (useImageGradient && (!/^#[0-9a-f]{6}$/i.test(gradientStart) || !/^#[0-9a-f]{6}$/i.test(gradientEnd))) { setFormError('Choose both gradient colors before saving.'); return; }
           if (productRows.some((product) => product.id !== productToEdit.id && product.name.toLowerCase() === name.toLowerCase())) { setFormError('A product with that name already exists.'); return; }
@@ -621,6 +625,7 @@ export default function AdminPage() {
               quantity,
               stock,
               summary,
+              ...(productToEdit.id === 'wall-mount' ? { heroTitleFontSize, heroTitleLineHeight } : {}),
               ...imageFrame,
               imageGradient: useImageGradient ? { start: gradientStart, end: gradientEnd } : undefined,
               initials: name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(),
@@ -642,6 +647,8 @@ export default function AdminPage() {
           }
         }}>
           <label>Product name<input name="name" required defaultValue={productToEdit.name} autoFocus /></label>
+          {productToEdit.id === 'wall-mount' && <label>Hero title font size (px)<input name="heroTitleFontSize" type="number" min={48} max={96} step={1} required defaultValue={productToEdit.heroTitleFontSize ?? 64} /></label>}
+          {productToEdit.id === 'wall-mount' && <label>Hero title line height (ratio)<input name="heroTitleLineHeight" type="number" min={0.9} max={1.4} step={0.01} required defaultValue={productToEdit.heroTitleLineHeight ?? 1.05} /></label>}
           <label>Category<select name="category" required defaultValue={productToEdit.category}>
             {PRODUCT_CATEGORIES.map((category) => <option key={category}>{category}</option>)}
             {!PRODUCT_CATEGORIES.some((category) => category.toLowerCase() === productToEdit.category.toLowerCase()) && <option value={productToEdit.category}>{productToEdit.category} (current category)</option>}

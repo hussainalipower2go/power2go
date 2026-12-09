@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { getProductImageStyle, type SiteProduct } from './site-content';
 import styles from './residential-product-page.module.css';
@@ -9,21 +10,38 @@ type ResidentialProductPageProps = {
 
 export default function ResidentialProductPage({ product, products }: ResidentialProductPageProps) {
   if (product.id === 'wall-mount') {
-    return <WallMountLandingPage />;
+    return <WallMountLandingPage product={product} />;
   }
 
   return <ResidentialProductDetails product={product} products={products} />;
 }
 
-function WallMountLandingPage() {
+function getHeroProductNameLines(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const midpoint = words.length <= 2 ? words.length : Math.ceil(words.length / 2);
+
+  return [words.slice(0, midpoint), words.slice(midpoint)]
+    .filter((line) => line.length > 0)
+    .map((line) => line.map((word) => {
+      const capacity = /^(\d+(?:\.\d+)?)(kwh)$/i.exec(word);
+      return capacity ? `${capacity[1]}kWh` : word.toUpperCase();
+    }).join(' '));
+}
+
+function WallMountLandingPage({ product }: { product: SiteProduct }) {
+  const productNameLines = getHeroProductNameLines(product.name);
+  const heroCopyStyle: CSSProperties & { '--hero-title-size-adjustment': string; '--hero-title-line-height': string } = {
+    '--hero-title-size-adjustment': `${(product.heroTitleFontSize ?? 64) - 64}px`,
+    '--hero-title-line-height': `${product.heroTitleLineHeight ?? 1.05}`,
+  };
+
   return <main className={`${styles.page} product-detail-page product-detail-page--residential ${styles.landingPage}`}>
     <section className={styles.hero} aria-labelledby="product-page-title">
       <div className={styles.heroInner}>
-        <div className={styles.heroCopy}>
+        <div className={styles.heroCopy} style={heroCopyStyle}>
           <p className={styles.heroEyebrow}>POWER2GO RESIDENTIAL</p>
           <h1 id="product-page-title">
-            <span>WALL MOUNT</span>
-            <span>5kWh BATTERY</span>
+            {productNameLines.map((line, index) => <span key={index}>{line}</span>)}
           </h1>
           <p className={styles.heroSummary}>Reliable energy storage.<br />Designed for modern living.</p>
           <Link className={styles.primaryCta} href="#product-highlights">
@@ -33,7 +51,7 @@ function WallMountLandingPage() {
         <img
           className={styles.heroProduct}
           src="/wall-mount-perspective.png"
-          alt="Power2GO Wall Mount 5kWh Battery"
+          alt={`Power2GO ${product.name}`}
         />
       </div>
       <a className={styles.scrollCue} href="#product-information">
@@ -42,7 +60,7 @@ function WallMountLandingPage() {
     </section>
 
     <section className={styles.informationBar} id="product-information" aria-label="Product information">
-      <strong className={styles.informationTitle}>Power2GO Wall Mount 5kWh Battery</strong>
+      <strong className={styles.informationTitle}>Power2GO {product.name}</strong>
       <div className={styles.informationActions}>
         <Link href="#downloads-title">Datasheet</Link>
         <Link className={styles.orderLink} href="/en/contact-us">Order Now <span aria-hidden="true">→</span></Link>
